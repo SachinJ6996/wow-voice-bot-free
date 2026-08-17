@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WOW Customer Sheet</title>
+    <style>
+      :root { font-family: Inter, system-ui, sans-serif; color: #eef1ff; background: #0b1020; }
+      * { box-sizing: border-box; }
+      body { margin: 0; padding: 28px; }
+      main { width: min(1500px, 100%); margin: auto; }
+      h1 { margin-bottom: 6px; }
+      .subtitle { color: #aeb7d8; margin-top: 0; }
+      .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0; }
+      input, button { border: 1px solid #364066; border-radius: 10px; padding: 11px 14px; font: inherit; }
+      input { min-width: min(380px, 100%); color: inherit; background: #111831; }
+      button { color: white; background: #6f56ec; cursor: pointer; font-weight: 700; }
+      .table-wrap { overflow: auto; border: 1px solid #30395e; border-radius: 14px; }
+      table { width: 100%; border-collapse: collapse; min-width: 1400px; background: #11172b; }
+      th, td { padding: 12px; border-bottom: 1px solid #293150; text-align: left; vertical-align: top; }
+      th { position: sticky; top: 0; background: #202845; color: #c9d0ec; }
+      td { max-width: 320px; white-space: pre-wrap; overflow-wrap: anywhere; }
+      tr:hover td { background: #171f39; }
+      #status { min-height: 22px; color: #aeb7d8; }
+      .privacy { color: #efb86d; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Customer Sheet</h1>
+      <p class="subtitle">Search call notes, questions, qualification details, and scheduled follow-ups.</p>
+      <p class="privacy">For privacy, customer data can be loaded only through direct localhost access.</p>
+
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Search name, number, question, budget, concern…" />
+        <button id="refresh" type="button">Refresh</button>
+        <button id="export" type="button">Export CSV</button>
+      </div>
+
+      <p id="status" role="status">Loading…</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Updated</th>
+              <th>Name</th>
+              <th>Contact</th>
+              <th>Intent</th>
+              <th>Budget fit</th>
+              <th>Location fit</th>
+              <th>Timeline fit</th>
+              <th>Customer said</th>
+              <th>Questions asked</th>
+              <th>Requirements / concerns</th>
+              <th>Follow-up</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <script>
+      "use strict";
+
+      const columns = [
+        "updated", "name", "contact", "intent", "budget", "location", "timeline",
+        "statements", "questions", "details", "followUp",
+      ];
+      const tbody = document.querySelector("#rows");
+      const search = document.querySelector("#search");
+      const status = document.querySelector("#status");
+      let sheetRows = [];
+
+      function getRow(map, id) {
+        if (!map.has(id)) {
+          map.set(id, {
+            updated: "", name: "Not provided", contact: "", intent: "", budget: "",
+            location: "", timeline: "", statements: [], questions: [], details: [], followUp: "",
+          });
+        }
+        return map.get(id);
+      }
+
+      function buildRows(data) {
+        const grouped = new Map();
+
+        data.calls.forEach((call, index) => {
+          const row = getRow(grouped, call.conversation_id || `call-${index}`);
+          row.updated = call.timestamp || row.updated;
+          if (call.customer_name) row.name = call.customer_name;
+          if (call.customer_message) row.statements.push(call.customer_message);
+          if (call.customer_question) row.questions.push(call.customer_question);
+        });
+
+        data.leads.forEach((lead, index) => {
+          const row = getRow(grouped, lead.conversation_id || `legacy-lead-${index}`);
+          row.updated = lead.timestamp || row.updated;
+          row.name = lead.customer_name || row.name;
+          row.contact = lead.contact_number || row.contact;
+          row.intent = lead.intent || row.intent;
+          row.budget = lead.budget_fit || row.budget;
+          row.location = lead.geography_comfort || row.location;
+          row.timeline = lead.timeline_comfort || row.timeline;
+          [lead.requirements, lead.preferences, lead.concerns, lead.notes].filter(Boolean).forEach((value) => row.details.push(value));
+          if (lead.questions) row.questions.push(lead.questions);
+        });
+
+        data.followups.forEach((followUp, index) => {
+          const row = getRow(grouped, followUp.conversation_id || `legacy-followup-${index}`);
+          row.updated = followUp.created_at || row.updated;
+          row.contact = followUp.contact_number || row.contact;
+          row.followUp = [followUp.scheduled_for, followUp.channel, followUp.status].filter(Boolean).join(" · ");
+        });
+
+        return [...grouped.values()].map((row) => ({
+          ...row,
+          statements: [...new Set(row.statements)].join(" | "),
+          questions: [...new Set(row.questions)].join(" | "),
+          details: [...new Set(row.details)].join(" | "),
+        })).sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
+      }
+
+      function render() {
+        const query = search.value.trim().toLowerCase();
+        const visibleRows = sheetRows.filter((row) => JSON.stringify(row).toLowerCase().includes(query));
+        tbody.replaceChildren();
+
+        visibleRows.forEach((row) => {
+          const tr = document.createElement("tr");
+          columns.forEach((column) => {
+            const td = document.createElement("td");
+            td.textContent = row[column] || "—";
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+
+        status.textContent = `${visibleRows.length} customer record${visibleRows.length === 1 ? "" : "s"}`;
+      }
+
+      async function loadSheet() {
+        status.textContent = "Loading…";
+        try {
+          const response = await fetch("/api/customer-sheet", { cache: "no-store" });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Could not load customer sheet");
+          sheetRows = buildRows(data);
+          render();
+        } catch (error) {
+          status.textContent = error.message;
+        }
+      }
+
+      function csvCell(value) {
+        let text = String(value || "");
+        if (/^[=+\-@]/.test(text)) text = `'${text}`;
+        return `"${text.replaceAll('"', '""')}"`;
+      }
+
+      document.querySelector("#export").addEventListener("click", () => {
+        const headings = ["Updated", "Name", "Contact", "Intent", "Budget fit", "Location fit", "Timeline fit", "Customer said", "Questions asked", "Requirements / concerns", "Follow-up"];
+        const csv = [headings.map(csvCell).join(","), ...sheetRows.map((row) => columns.map((column) => csvCell(row[column])).join(","))].join("\r\n");
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        link.download = `wow-customer-sheet-${new Date().toISOString().slice(0, 10)}.csv`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+      });
+
+      search.addEventListener("input", render);
+      document.querySelector("#refresh").addEventListener("click", loadSheet);
+      loadSheet();
+    </script>
+  </body>
+</html>

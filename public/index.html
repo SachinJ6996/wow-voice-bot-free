@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WOW Voice Bot</title>
+    <style>
+      :root {
+        font-family: Inter, system-ui, sans-serif;
+        color: #f7f8ff;
+        background: #0b1020;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 28px;
+        display: grid;
+        place-items: center;
+      }
+
+      main {
+        width: min(680px, 100%);
+        padding: 32px;
+        text-align: center;
+        background: #151b31;
+        border: 1px solid #2d3559;
+        border-radius: 24px;
+        box-shadow: 0 24px 80px #0008;
+      }
+
+      h1 { margin: 0 0 8px; }
+      .hint { margin: 0 0 28px; color: #aeb7d8; }
+
+      #talk-button {
+        width: min(280px, 78vw);
+        aspect-ratio: 1;
+        border: 0;
+        border-radius: 50%;
+        color: white;
+        background: linear-gradient(145deg, #8b70ff, #6046df);
+        box-shadow: 0 16px 40px #6f55eb55;
+        font: 700 1.45rem/1.2 inherit;
+        cursor: pointer;
+        touch-action: none;
+        user-select: none;
+        transition: transform 150ms ease, background 150ms ease;
+      }
+
+      #talk-button:hover { transform: scale(1.025); }
+      #talk-button.listening {
+        transform: scale(.96);
+        background: linear-gradient(145deg, #ff6985, #d83d60);
+      }
+      #talk-button:disabled { opacity: .5; cursor: not-allowed; }
+
+      .language-control {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin: 24px 0;
+      }
+
+      .language-control input { width: 20px; height: 20px; accent-color: #8068ff; }
+      .voice-control { display: grid; gap: 6px; margin: -10px auto 20px; max-width: 380px; text-align: left; color: #aeb7d8; }
+      .voice-control select { width: 100%; padding: 10px 12px; border: 1px solid #343d68; border-radius: 10px; color: #f7f8ff; background: #0e1428; }
+      #status { min-height: 24px; margin: 0 0 16px; color: #aeb7d8; }
+
+      #transcript-log {
+        min-height: 160px;
+        max-height: 300px;
+        overflow-y: auto;
+        padding: 16px;
+        text-align: left;
+        background: #0e1428;
+        border-radius: 16px;
+      }
+
+      .entry { margin: 0 0 12px; line-height: 1.5; white-space: pre-wrap; }
+      .entry:last-child { margin-bottom: 0; }
+      .speaker { color: #9b89ff; font-weight: 700; }
+      .assistant .speaker { color: #65d4b3; }
+      .sheet-link { display: inline-block; margin-top: 18px; color: #b9adff; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>WOW Voice Bot</h1>
+      <p class="hint">Press and hold while you speak, then release.</p>
+
+      <button id="talk-button" type="button">Hold to talk</button>
+
+      <label class="language-control">
+        <input id="hindi-toggle" type="checkbox" />
+        <span id="language-label">Current: English — switches automatically</span>
+      </label>
+
+      <label class="voice-control">
+        <span>Offline fallback voice (used only if the neural voice is unavailable)</span>
+        <select id="voice-select" aria-label="Speaking voice">
+          <option value="">Automatic fallback</option>
+        </select>
+      </label>
+
+      <p id="status" role="status">Ready</p>
+      <section id="transcript-log" aria-label="Conversation transcript" aria-live="polite"></section>
+      <a class="sheet-link" href="/leads.html" target="_blank" rel="noopener">Open customer sheet</a>
+    </main>
+
+    <script src="/app.js?v=automatic-language-6"></script>
+  </body>
+</html>

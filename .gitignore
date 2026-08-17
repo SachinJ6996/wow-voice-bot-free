@@ -1,0 +1,9 @@
+node_modules/
+.env
+leads.jsonl
+followups.jsonl
+calls.jsonl
+.tools/
+*.log
+hindi-voice-install-result.txt
+*.lnk

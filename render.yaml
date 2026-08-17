@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: wow-voice-bot-free
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: GROQ_FALLBACK_MODEL
+        value: qwen/qwen3.6-27b
+      - key: ENABLE_WEB_SEARCH
+        value: "false"
