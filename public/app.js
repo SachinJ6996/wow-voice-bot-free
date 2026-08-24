@@ -52,7 +52,7 @@ function setLanguageMode(language, announce = false) {
 // Domain vocabulary improves recognition of Indian names and real-estate terms.
 // Boosts are deliberately below the maximum to avoid forcing false matches.
 const speechVocabulary = [
-  { phrase: "Divyasree Developers", boost: 6 },
+  { phrase: "S J Real-estate Company", boost: 6 },
   { phrase: "Whispers of the Wind", boost: 6 },
   { phrase: "W O W", boost: 4 },
   { phrase: "Nandi Hills", boost: 6 },
@@ -77,7 +77,7 @@ const speechVocabulary = [
 ];
 
 const transcriptCorrections = [
-  [/\bdivya\s*shree\b|\bdivya\s*sri\b|\bdivyasri\b/gi, "Divyasree"],
+  [/\bs\s*j\s+real[ -]?estate(?:\s+company)?\b/gi, "S J Real-estate Company"],
   [/\bwhisper(?:s)? of (?:the )?wind\b/gi, "Whispers of the Wind"],
   [/\bnandi\s+hill(?:s)?\b/gi, "Nandi Hills"],
   [/\bdeva\s*nahalli\b|\bdevana\s*halli\b|\bdevenahalli\b/gi, "Devanahalli"],
@@ -87,7 +87,6 @@ const transcriptCorrections = [
   [/\bhoragina?\s+betta\b/gi, "Horagina Betta"],
   [/\bk\s*i\s*a\s*d\s*b\b/gi, "KIADB"],
   [/\br\s*e\s*r\s*a\b/gi, "RERA"],
-  [/दिव्याश्री/gu, "Divyasree"],
   [/व्हिस्पर्स ऑफ द विंड/gu, "Whispers of the Wind"],
   [/नंदी हिल्स/gu, "Nandi Hills"],
   [/देवनहल्ली/gu, "Devanahalli"],
@@ -192,7 +191,6 @@ function removeInternalLogMarkers(text) {
 }
 
 const pronunciationDictionary = [
-  [/\bDivyasree\b/gi, "Divyaa shree"],
   [/\bNandi\b/gi, "Nun dee"],
   [/\bDoddaballapura\b/gi, "Dod da bal la pura"],
   [/\bDevanahalli\b/gi, "Dev uh nuh hully"],

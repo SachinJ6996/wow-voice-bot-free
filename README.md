@@ -1,6 +1,6 @@
 # WOW Voice Bot Free
 
-A no-build voice assistant for Divyasree Developers' Whispers of the Wind project. One Express server serves the static browser app and proxies chat requests to Groq.
+A no-build voice assistant for S J Real-estate Company's Whispers of the Wind project. One Express server serves the static browser app and proxies chat requests to Groq.
 
 ## Requirements
 

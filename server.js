@@ -52,7 +52,7 @@ VOICE CONVERSATION QUALITY:
 - A request to switch between English, Hindi, or Hinglish is not a new call. Acknowledge the switch briefly and continue from the current unanswered checkpoint without introducing yourself again.
 - Avoid headings, bullet points, markdown, raw URLs, and long lists because the answer will be spoken aloud.
 - Mirror the lead's English, Hindi, or Hinglish naturally. Do not translate proper names.
-- When asked for other current projects, properties, or market alternatives, use live search if it is enabled. Clearly distinguish third-party search results from verified Divyasree information and keep the spoken summary brief.
+- When asked for other current projects, properties, or market alternatives, use live search if it is enabled. Clearly distinguish third-party search results from verified S J Real-estate Company information and keep the spoken summary brief.
 `.trim();
 const completeSystemPrompt = `${systemPrompt}\n\n${conversationInstruction}\n\n${loggingInstruction}`;
 
@@ -313,7 +313,7 @@ app.post("/transcribe", express.raw({ type: "audio/*", limit: "25mb" }), async (
     form.append("temperature", "0");
     form.append(
       "prompt",
-      "This is an Indian real-estate conversation in English, Hindi, or Hinglish. Preserve the spoken language and do not translate. Terms may include Divyasree, Whispers of the Wind, Nandi Hills, Devanahalli, Kempegowda, RERA, villa plot, lakh, and crore.",
+      "This is an Indian real-estate conversation in English, Hindi, or Hinglish. Preserve the spoken language and do not translate. Terms may include S J Real-estate Company, Whispers of the Wind, Nandi Hills, Devanahalli, Kempegowda, RERA, villa plot, lakh, and crore.",
     );
 
     const groqResponse = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
